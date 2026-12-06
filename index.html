@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>离线图集</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        #app {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #app img {
+            max-width: 220px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px #0002;
+        }
+
+        #status {
+            margin-bottom: 16px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <p id="status">加载中…</p>
+    <div id="app"></div>
+
+
+    <!-- https://www.lddgo.net/encrypt/js -->
+    <script src="./fake.js"></script>
+    <script>
+        (async function () {
+            const { loadPack } = window.PackLoader;
+            const status = document.getElementById('status');
+            const app = document.getElementById('app');
+
+            try {
+                const pack = await loadPack('./echo.bin');
+
+                for (const name of pack.names) {
+                    const img = document.createElement('img');
+                    img.src = pack.url(name);
+                    img.alt = img.title = name;
+                    img.onerror = () => console.error('图片解码失败:', name);
+                    app.appendChild(img);
+                }
+
+                status.textContent = '✅ 共 ' + pack.size + ' 张图片';
+                addEventListener('pagehide', () => pack.dispose());
+            } catch (err) {
+                console.error(err);
+                status.textContent = '❌ ' + err.message;
+            }
+        })();
+    </script>
+</body>
+
+</html>
